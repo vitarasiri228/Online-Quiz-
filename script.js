@@ -1,249 +1,304 @@
 const questions = [
+{
+question: "Which Git command downloads a repository?",
+options: ["Pull", "Clone", "Push", "Fetch"],
+answer: "Clone"
+},
 
-    {
-        question: "Which Git command is used to download a repository from a remote server to your local machine?",
 
-        options: [
-            "Pull",
-            "Clone",
-            "Push",
-            "Fetch"
-        ],
+{
+    question: "Which language is used for styling web pages?",
+    options: ["HTML", "jQuery", "CSS", "XML"],
+    answer: "CSS"
+},
 
-        answer: "Clone"
-    },
+{
+    question: "Which company developed JavaScript?",
+    options: ["Microsoft", "Google", "Netscape", "Oracle"],
+    answer: "Netscape"
+},
 
-    {
-        question: "Which language is used for styling web pages?",
+{
+    question: "Which is NOT a JavaScript framework?",
+    options: ["React", "Angular", "Vue", "Python Script"],
+    answer: "Python Script"
+},
 
-        options: [
-            "HTML",
-            "JQuery",
-            "CSS",
-            "XML"
-        ],
+{
+    question: "What converts high-level code into machine code?",
+    options: [
+        "Compiler",
+        "Interpreter",
+        "Assembler",
+        "Linker"
+    ],
+    answer: "Compiler"
+}
 
-        answer: "CSS"
-    },
-
-    {
-        question: "Which company developed JavaScript?",
-
-        options: [
-            "Microsoft",
-            "Google",
-            "Netscape",
-            "Oracle"
-        ],
-
-        answer: "Netscape"
-    },
-
-    {
-        question: "Which is not a JavaScript framework?",
-
-        options: [
-            "React",
-            "Angular",
-            "Vue",
-            "Python Script"
-        ],
-
-        answer: "Python Script"
-    },
-
-    {
-        question: "What term is used to describe a computer program that translates high-level source code into machine language all at once before execution?",
-
-        options: [
-            "Compiler",
-            "Interpreter",
-            "Assembler",
-            "Linker"
-        ],
-
-        answer: "Compiler"
-    }
 
 ];
 
-
-questions.sort(() => Math.random() - 0.5);
-
 let currentQuestion = 0;
-
 let score = 0;
-
 let userName = "";
-
 let timeLeft = 30;
+let timer;
 
-const questionElement =
-    document.getElementById("question");
+function start() {
 
-const optionButtons =
-    document.querySelectorAll(".option-btn");
 
-const nextButton =
-    document.getElementById("next-btn");
+userName = document
+    .getElementById("name")
+    .value
+    .trim();
 
-const timerElement =
-    document.getElementById("timer");
+if (userName === "") {
+    alert("Please enter your name");
+    return;
+}
 
-function startQuiz() {
+document
+    .getElementById("login")
+    .classList.add("hide");
 
-    userName =
-        document.getElementById("username").value;
+document
+    .getElementById("quiz")
+    .classList.remove("hide");
 
-    if (userName === "") {
+currentQuestion = 0;
+score = 0;
+timeLeft = 30;
 
-        alert("Please Enter Your Name");
+document.getElementById("total").innerText =
+    questions.length;
 
-        return;
-    }
+questions.sort(function() {
+    return Math.random() - 0.5;
+});
 
-    document.getElementById("login-box")
-        .classList.add("hide");
+loadQuestion();
 
-    document.getElementById("quiz-container")
-        .classList.remove("hide");
+startTimer();
 
-    loadQuestion();
 
-    startTimer();
 }
 
 function loadQuestion() {
 
-    let currentQuiz =
-        questions[currentQuestion];
 
-    questionElement.innerText =
-        currentQuiz.question;
+let q = questions[currentQuestion];
 
-    optionButtons.forEach((button, index) => {
+document.getElementById("num").innerText =
+    currentQuestion + 1;
 
-        button.innerText =
-            currentQuiz.options[index];
+document.getElementById("question").innerText =
+    q.question;
 
-        button.disabled = false;
+document.getElementById("progress").style.width =
+    ((currentQuestion + 1) / questions.length) * 100 + "%";
 
-        button.onclick = () => {
+let optionsBox =
+    document.getElementById("options");
 
-            checkAnswer(button.innerText);
-        };
-    });
+optionsBox.innerHTML = "";
 
-    nextButton.style.display = "none";
-}
+q.options.forEach(function(option) {
 
-function checkAnswer(selectedAnswer) {
+    let button =
+        document.createElement("button");
 
-    if (
-        selectedAnswer ===
-        questions[currentQuestion].answer
-    ) {
+    button.innerText = option;
 
-        score++;
+    button.onclick = function() {
+        checkAnswer(button, option);
+    };
 
-    } else {
-
-        score--;
-    }
-
-    optionButtons.forEach(button => {
-
-        button.disabled = true;
-    });
-
-    nextButton.style.display = "block";
-}
-
-nextButton.addEventListener("click", () => {
-
-    currentQuestion++;
-
-    if (
-        currentQuestion < questions.length
-    ) {
-
-        loadQuestion();
-
-    } else {
-
-        showResult();
-    }
+    optionsBox.appendChild(button);
 });
+
+document.getElementById("next").style.display =
+    "none";
+
+
+}
+
+function checkAnswer(button, answer) {
+
+
+let buttons =
+    document.querySelectorAll("#options button");
+
+buttons.forEach(function(btn) {
+    btn.disabled = true;
+});
+
+if (answer === questions[currentQuestion].answer) {
+
+    score++;
+
+    button.classList.add("correct");
+
+} else {
+
+    button.classList.add("wrong");
+
+    buttons.forEach(function(btn) {
+
+        if (
+            btn.innerText ===
+            questions[currentQuestion].answer
+        ) {
+            btn.classList.add("correct");
+        }
+
+    });
+}
+
+document.getElementById("next").style.display =
+    "block";
+
+
+}
+
+function next() {
+
+
+currentQuestion++;
+
+if (currentQuestion < questions.length) {
+
+    loadQuestion();
+
+} else {
+
+    showResult();
+}
+
+
+}
 
 function startTimer() {
 
-    let timer = setInterval(() => {
 
-        timeLeft--;
+clearInterval(timer);
 
-        timerElement.innerText = timeLeft;
+document.getElementById("time").innerText =
+    timeLeft;
 
-        if (timeLeft <= 0) {
+timer = setInterval(function() {
 
-            clearInterval(timer);
+    timeLeft--;
 
-            showResult();
-        }
+    document.getElementById("time").innerText =
+        timeLeft;
 
-    }, 1000);
+    if (timeLeft <= 0) {
+
+        clearInterval(timer);
+
+        showResult();
+    }
+
+}, 1000);
+
+
 }
 
 function showResult() {
 
-    document.getElementById("quiz")
-        .classList.add("hide");
 
-    document.getElementById("result")
-        .classList.remove("hide");
+clearInterval(timer);
 
-    document.getElementById("final-result")
-        .innerText =
-        userName +
-        ", Your Score is: " +
-        score;
+document
+    .getElementById("quiz")
+    .classList.add("hide");
 
-    let leaderboard =
-        JSON.parse(
-            localStorage.getItem("leaderboard")
-        ) || [];
+document
+    .getElementById("result")
+    .classList.remove("hide");
 
-    leaderboard.push({
-        name: userName,
-        score: score
-    });
-
-    localStorage.setItem(
-        "leaderboard",
-        JSON.stringify(leaderboard)
+let percentage =
+    Math.round(
+        (score / questions.length) * 100
     );
 
-    let leaderboardList =
-        document.getElementById(
-            "leaderboard-list"
-        );
+document.getElementById("score").innerText =
+    userName +
+    " scored " +
+    score +
+    "/" +
+    questions.length;
 
-    leaderboardList.innerHTML = "";
+document.getElementById("percent").innerText =
+    "Accuracy: " +
+    percentage +
+    "%";
 
-    leaderboard.forEach(player => {
+saveScore();
 
-        let li =
-            document.createElement("li");
 
-        li.innerText =
-            player.name +
-            " : " +
-            player.score;
-
-        leaderboardList.appendChild(li);
-    });
 }
 
-function toggleDarkMode() {
+function saveScore() {
 
-    document.body.classList.toggle("dark");
+
+let leaderboard =
+    JSON.parse(
+        localStorage.getItem("quizLeaderboard")
+    ) || [];
+
+leaderboard.push({
+    name: userName,
+    score: score
+});
+
+leaderboard.sort(function(a, b) {
+    return b.score - a.score;
+});
+
+leaderboard =
+    leaderboard.slice(0, 5);
+
+localStorage.setItem(
+    "quizLeaderboard",
+    JSON.stringify(leaderboard)
+);
+
+showLeaderboard(leaderboard);
+
+
+}
+
+function showLeaderboard(leaderboard) {
+
+
+let list =
+    document.getElementById("leaders");
+
+list.innerHTML = "";
+
+leaderboard.forEach(function(player, index) {
+
+    let li =
+        document.createElement("li");
+
+    li.innerText =
+        (index + 1) +
+        ". " +
+        player.name +
+        " - " +
+        player.score;
+
+    list.appendChild(li);
+});
+
+
+}
+
+function dark() {
+
+
+document.body.classList.toggle("dark");
+
+
 }
